@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site } from "@/content/site";
 
-const display = localFont({
-  src: [
-    { path: "./fonts/Advercase-Regular.otf", weight: "400", style: "normal" },
-    { path: "./fonts/Advercase-Italic.otf", weight: "400", style: "italic" },
-    { path: "./fonts/Advercase-Bold.otf", weight: "700", style: "normal" },
-    { path: "./fonts/Advercase-BoldItalic.otf", weight: "700", style: "italic" },
-  ],
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
   variable: "--font-display",
   display: "swap",
-  preload: true,
 });
 
 const sans = { variable: "" };
