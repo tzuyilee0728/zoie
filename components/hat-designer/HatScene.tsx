@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Environment } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsType } from "three-stdlib";
@@ -8,6 +8,7 @@ import * as THREE from "three";
 import BucketHat from "./BucketHat";
 import PlacedBadge from "./PlacedBadge";
 import { useBadgeDrag } from "./useBadgeDrag";
+import { useHatDesign } from "./HatDesignContext";
 import type { PlacedBadge as PlacedBadgeType } from "./types";
 
 let badgeCounter = 0;
@@ -18,9 +19,7 @@ function SceneContent() {
   const controlsRef = useRef<OrbitControlsType>(null!);
   const { camera, gl, raycaster } = useThree();
   const { dragState } = useBadgeDrag();
-
-  const [placedBadges, setPlacedBadges] = useState<PlacedBadgeType[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { placedBadges, setPlacedBadges, selectedId, setSelectedId } = useHatDesign();
 
   const showOverlap = useCallback(() => {
     window.dispatchEvent(new CustomEvent("hat-overlap-warning"));
@@ -49,7 +48,7 @@ function SceneContent() {
       setPlacedBadges((prev) => [...prev, newBadge]);
       setSelectedId(newBadge.id);
     },
-    [placedBadges, showOverlap],
+    [placedBadges, showOverlap, setPlacedBadges, setSelectedId],
   );
 
   /* Listen for drop events from the HTML drag system */
@@ -80,17 +79,17 @@ function SceneContent() {
   }, [dragState.active]);
 
   /* Click on empty canvas → deselect */
-  const onCanvasClick = useCallback(() => setSelectedId(null), []);
+  const onCanvasClick = useCallback(() => setSelectedId(null), [setSelectedId]);
 
   const handleConfirm = useCallback((id: string) => {
     setPlacedBadges((prev) => prev.map((b) => (b.id === id ? { ...b, confirmed: true } : b)));
     setSelectedId(null);
-  }, []);
+  }, [setPlacedBadges, setSelectedId]);
 
   const handleDelete = useCallback((id: string) => {
     setPlacedBadges((prev) => prev.filter((b) => b.id !== id));
     setSelectedId(null);
-  }, []);
+  }, [setPlacedBadges, setSelectedId]);
 
   const handleReposition = useCallback((id: string, point: THREE.Vector3, normal: THREE.Vector3) => {
     setPlacedBadges((prev) =>
@@ -101,13 +100,13 @@ function SceneContent() {
         return b.id === id ? { ...b, position: point, normal } : b;
       }),
     );
-  }, []);
+  }, [setPlacedBadges]);
 
   const handleRotate = useCallback((id: string, delta: number) => {
     setPlacedBadges((prev) =>
       prev.map((b) => (b.id === id ? { ...b, rotation: b.rotation + delta } : b)),
     );
-  }, []);
+  }, [setPlacedBadges]);
 
   return (
     <>

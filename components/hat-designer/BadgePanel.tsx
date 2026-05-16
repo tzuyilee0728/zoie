@@ -1,12 +1,24 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { BADGE_DEFINITIONS } from "./badges";
 import { useBadgeDrag } from "./useBadgeDrag";
+
+function useIsMobile(bp = 768) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const check = () => setMobile(window.innerWidth < bp);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [bp]);
+  return mobile;
+}
 
 export default function BadgePanel() {
   const { startDrag, updateDrag } = useBadgeDrag();
   const dragStartPos = useRef<{ x: number; y: number } | null>(null);
+  const mobile = useIsMobile();
 
   return (
     <div
@@ -16,8 +28,9 @@ export default function BadgePanel() {
         background: "rgba(255,255,255,0.72)",
         backdropFilter: "blur(16px)",
         borderTop: "1px solid rgba(255,255,255,0.5)",
-        padding: "16px 24px 20px",
+        padding: mobile ? "12px 16px 16px" : "16px 24px 20px",
         userSelect: "none",
+        flexShrink: 0,
       }}
     >
       <p
@@ -28,20 +41,21 @@ export default function BadgePanel() {
           letterSpacing: "0.12em",
           textTransform: "uppercase",
           color: "#1a3a5c",
-          marginBottom: 12,
+          marginBottom: mobile ? 8 : 12,
           opacity: 0.7,
         }}
       >
-        Drag a badge onto your hat
+        {mobile ? "Tap & drag a badge onto your hat" : "Drag a badge onto your hat"}
       </p>
 
       <div
         style={{
           display: "flex",
-          gap: 10,
+          gap: mobile ? 8 : 10,
           overflowX: "auto",
           paddingBottom: 4,
           scrollbarWidth: "none",
+          touchAction: "pan-x",
         }}
       >
         {BADGE_DEFINITIONS.map((def) => (
@@ -54,10 +68,16 @@ export default function BadgePanel() {
               startDrag(def.id, e.clientX, e.clientY);
               updateDrag(e.clientX, e.clientY);
             }}
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              dragStartPos.current = { x: t.clientX, y: t.clientY };
+              startDrag(def.id, t.clientX, t.clientY);
+              updateDrag(t.clientX, t.clientY);
+            }}
             style={{
               flexShrink: 0,
-              width: 64,
-              height: 64,
+              width: mobile ? 56 : 64,
+              height: mobile ? 56 : 64,
               borderRadius: "50%",
               background: def.bgColor,
               border: "2.5px solid rgba(255,255,255,0.8)",

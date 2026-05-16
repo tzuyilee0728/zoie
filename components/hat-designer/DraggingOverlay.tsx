@@ -10,23 +10,40 @@ export default function DraggingOverlay() {
   useEffect(() => {
     if (!dragState.active) return;
 
-    const onMove = (e: MouseEvent) => updateDrag(e.clientX, e.clientY);
-    const onUp = (e: MouseEvent) => {
-      if (dragState.active && dragState.badgeId) {
-        window.dispatchEvent(
-          new CustomEvent("hat-badge-drop", {
-            detail: { badgeId: dragState.badgeId, clientX: e.clientX, clientY: e.clientY },
-          }),
-        );
+    const onMouseMove = (e: MouseEvent) => updateDrag(e.clientX, e.clientY);
+    const onMouseUp   = (e: MouseEvent) => {
+      if (dragState.badgeId) {
+        window.dispatchEvent(new CustomEvent("hat-badge-drop", {
+          detail: { badgeId: dragState.badgeId, clientX: e.clientX, clientY: e.clientY },
+        }));
       }
       endDrag();
     };
 
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    const onTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      updateDrag(t.clientX, t.clientY);
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      if (dragState.badgeId) {
+        window.dispatchEvent(new CustomEvent("hat-badge-drop", {
+          detail: { badgeId: dragState.badgeId, clientX: t.clientX, clientY: t.clientY },
+        }));
+      }
+      endDrag();
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, [dragState.active, dragState.badgeId, updateDrag, endDrag]);
 
@@ -57,7 +74,6 @@ export default function DraggingOverlay() {
         color: "white",
         fontWeight: 600,
         letterSpacing: "0.02em",
-        transition: "none",
       }}
     >
       <span style={{ textShadow: "0 1px 3px rgba(0,0,0,0.5)" }}>{def.label}</span>
