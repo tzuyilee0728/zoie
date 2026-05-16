@@ -2,7 +2,7 @@
 
 import { useRef, useCallback, useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls, Environment } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsType } from "three-stdlib";
 import * as THREE from "three";
 import BucketHat from "./BucketHat";
@@ -110,11 +110,10 @@ function SceneContent() {
 
   return (
     <>
-      <ambientLight intensity={1.8} color="#fff8f0" />
-      <directionalLight position={[4, 8, 4]} intensity={2.2} castShadow color="#fffbe8" />
-      <directionalLight position={[-3, 2, -3]} intensity={0.6} color="#c8e0ff" />
-
-      <Environment preset="city" />
+      <ambientLight intensity={2.2} color="#fff8f0" />
+      <directionalLight position={[4, 8, 4]} intensity={2.8} castShadow color="#fffbe8" />
+      <directionalLight position={[-3, 2, -3]} intensity={0.9} color="#c8e0ff" />
+      <directionalLight position={[0, -4, 2]} intensity={0.4} color="#ffeedd" />
 
       <OrbitControls
         ref={controlsRef}
