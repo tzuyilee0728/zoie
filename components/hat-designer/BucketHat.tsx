@@ -151,9 +151,8 @@ export default function BucketHat({ meshRef }: Props) {
       <mesh geometry={brimBotGeo} material={brimMat} />
 
       {/* Brim outer edge cap (thin torus sealing the edge) */}
-      <mesh position={[0, -0.285, 0]}>
+      <mesh position={[0, -0.285, 0]} material={brimMat}>
         <torusGeometry args={[1.96, 0.025, 8, 64]} />
-        <primitive object={brimMat} />
       </mesh>
 
       {/* Crown–brim junction band */}
@@ -162,9 +161,8 @@ export default function BucketHat({ meshRef }: Props) {
       </mesh>
 
       {/* Top-cap seam ring */}
-      <mesh position={[0, 1.30, 0]}>
+      <mesh position={[0, 1.30, 0]} material={stitchMat}>
         <torusGeometry args={[0.52, 0.010, 6, 56]} />
-        <primitive object={stitchMat} />
       </mesh>
 
       {/* Brim stitching rings */}
